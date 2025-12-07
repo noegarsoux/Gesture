@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test MediaPipe - Gesture</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .primary { background: #007bff; color: white; }
+        .secondary { background: #6c757d; color: white; }
+        video {
+            width: 100%;
+            max-width: 640px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        #log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Test MediaPipe - Diagnostic</h1>
+        
+        <div id="status" class="status info">
+            Initialisation en cours...
+        </div>
+        
+        <div>
+            <button id="test-mediapipe" class="primary">Tester MediaPipe</button>
+            <button id="test-camera" class="secondary">Tester Caméra</button>
+            <button id="clear-log" class="secondary">Effacer Log</button>
+        </div>
+        
+        <video id="webcam" autoplay muted playsinline style="display: none;"></video>
+        
+        <h3>Log de diagnostic :</h3>
+        <div id="log"></div>
+    </div>
+
+    <!-- MediaPipe -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    
+    <script>
+        class MediaPipeTester {
+            constructor() {
+                this.logElement = document.getElementById('log');
+                this.statusElement = document.getElementById('status');
+                this.videoElement = document.getElementById('webcam');
+                this.hands = null;
+                this.camera = null;
+                
+                this.setupEventListeners();
+                this.runInitialTests();
+            }
+            
+            log(message, type = 'info') {
+                const timestamp = new Date().toLocaleTimeString();
+                const logEntry = document.createElement('div');
+                logEntry.innerHTML = `[${timestamp}] ${message}`;
+                logEntry.style.color = type === 'error' ? '#dc3545' : 
+                                      type === 'success' ? '#28a745' : 
+                                      type === 'warning' ? '#ffc107' : '#6c757d';
+                this.logElement.appendChild(logEntry);
+                this.logElement.scrollTop = this.logElement.scrollHeight;
+                console.log(message);
+            }
+            
+            updateStatus(message, type) {
+                this.statusElement.textContent = message;
+                this.statusElement.className = `status ${type}`;
+            }
+            
+            setupEventListeners() {
+                document.getElementById('test-mediapipe').addEventListener('click', () => {
+                    this.testMediaPipe();
+                });
+                
+                document.getElementById('test-camera').addEventListener('click', () => {
+                    this.testCamera();
+                });
+                
+                document.getElementById('clear-log').addEventListener('click', () => {
+                    this.logElement.innerHTML = '';
+                });
+            }
+            
+            async runInitialTests() {
+                this.log('🔍 Démarrage des tests de diagnostic...');
+                
+                // Test 1: Vérifier les scripts MediaPipe
+                await this.testMediaPipeScripts();
+                
+                // Test 2: Vérifier les permissions de caméra
+                await this.testCameraPermissions();
+            }
+            
+            async testMediaPipeScripts() {
+                this.log('📦 Test des scripts MediaPipe...');
+                
+                const scripts = [
+                    { name: 'Camera', obj: typeof Camera !== 'undefined' ? Camera : null },
+                    { name: 'Hands', obj: typeof Hands !== 'undefined' ? Hands : null },
+                    { name: 'drawingUtils', obj: typeof drawingUtils !== 'undefined' ? drawingUtils : null }
+                ];
+                
+                let allLoaded = true;
+                scripts.forEach(script => {
+                    if (script.obj) {
+                        this.log(`✅ ${script.name} chargé`, 'success');
+                    } else {
+                        this.log(`❌ ${script.name} non chargé`, 'error');
+                        allLoaded = false;
+                    }
+                });
+                
+                if (allLoaded) {
+                    this.log('✅ Tous les scripts MediaPipe sont chargés', 'success');
+                    return true;
+                } else {
+                    this.log('❌ Certains scripts MediaPipe ne sont pas chargés', 'error');
+                    this.updateStatus('Erreur: Scripts MediaPipe manquants', 'error');
+                    return false;
+                }
+            }
+            
+            async testCameraPermissions() {
+                this.log('📹 Test des permissions de caméra...');
+                
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { 
+                            width: 640, 
+                            height: 480 
+                        } 
+                    });
+                    
+                    this.log('✅ Permissions de caméra accordées', 'success');
+                    this.videoElement.srcObject = stream;
+                    this.videoElement.style.display = 'block';
+                    
+                    stream.getTracks().forEach(track => track.stop()); // Arrêter le stream de test
+                    return true;
+                } catch (error) {
+                    this.log(`❌ Erreur de permissions caméra: ${error.message}`, 'error');
+                    this.updateStatus('Erreur: Permissions caméra refusées', 'error');
+                    return false;
+                }
+            }
+            
+            async testMediaPipe() {
+                this.log('🤖 Test de MediaPipe Hands...');
+                
+                try {
+                    if (typeof Hands === 'undefined') {
+                        throw new Error('MediaPipe Hands non disponible');
+                    }
+                    
+                    this.hands = new Hands({
+                        locateFile: (file) => {
+                            return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                        }
+                    });
+                    
+                    this.hands.setOptions({
+                        maxNumHands: 2,
+                        modelComplexity: 1,
+                        minDetectionConfidence: 0.3,
+                        minTrackingConfidence: 0.3
+                    });
+                    
+                    this.hands.onResults((results) => {
+                        this.log(`🎯 Résultats MediaPipe: ${results.multiHandLandmarks ? results.multiHandLandmarks.length : 0} main(s) détectée(s)`);
+                    });
+                    
+                    this.log('✅ MediaPipe Hands initialisé avec succès', 'success');
+                    this.updateStatus('MediaPipe fonctionne correctement', 'success');
+                    return true;
+                    
+                } catch (error) {
+                    this.log(`❌ Erreur MediaPipe: ${error.message}`, 'error');
+                    this.updateStatus('Erreur: MediaPipe ne fonctionne pas', 'error');
+                    return false;
+                }
+            }
+            
+            async testCamera() {
+                this.log('📹 Test complet de la caméra...');
+                
+                try {
+                    if (typeof Camera === 'undefined') {
+                        throw new Error('MediaPipe Camera non disponible');
+                    }
+                    
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { 
+                            width: 640, 
+                            height: 480 
+                        } 
+                    });
+                    
+                    this.videoElement.srcObject = stream;
+                    this.videoElement.style.display = 'block';
+                    
+                    this.camera = new Camera(this.videoElement, {
+                        onFrame: async () => {
+                            if (this.hands) {
+                                try {
+                                    await this.hands.send({ image: this.videoElement });
+                                } catch (error) {
+                                    this.log(`❌ Erreur envoi image: ${error.message}`, 'error');
+                                }
+                            }
+                        },
+                        width: 640,
+                        height: 480
+                    });
+                    
+                    await this.camera.start();
+                    this.log('✅ Caméra démarrée avec succès', 'success');
+                    this.updateStatus('Caméra et MediaPipe fonctionnent', 'success');
+                    
+                    // Arrêter après 10 secondes
+                    setTimeout(() => {
+                        this.stopCamera();
+                    }, 10000);
+                    
+                    return true;
+                    
+                } catch (error) {
+                    this.log(`❌ Erreur caméra: ${error.message}`, 'error');
+                    this.updateStatus('Erreur: Caméra ne fonctionne pas', 'error');
+                    return false;
+                }
+            }
+            
+            stopCamera() {
+                if (this.camera) {
+                    this.camera.stop();
+                    this.log('🛑 Caméra arrêtée');
+                }
+                
+                if (this.videoElement.srcObject) {
+                    this.videoElement.srcObject.getTracks().forEach(track => track.stop());
+                    this.videoElement.srcObject = null;
+                }
+            }
+        }
+        
+        // Démarrer le testeur quand la page est chargée
+        document.addEventListener('DOMContentLoaded', () => {
+            window.tester = new MediaPipeTester();
+        });
+        
+        // Nettoyer à la fermeture
+        window.addEventListener('beforeunload', () => {
+            if (window.tester) {
+                window.tester.stopCamera();
+            }
+        });
+    </script>
+</body>
+</html>

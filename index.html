@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesture - Expérience Immersive</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Gesture</h1>
+            <p>Contrôlez les effets vidéo en temps réel avec vos gestes</p>
+        </header>
+
+        <main>
+            <div class="video-container">
+                <video id="webcam" autoplay muted playsinline></video>
+                <canvas id="output-canvas"></canvas>
+                <div class="overlay">
+                    <div class="gesture-info">
+                        <h3>Geste détecté:</h3>
+                        <span id="gesture-name">Aucun</span>
+                    </div>
+                    <div class="effects-info">
+                        <h3>Effets actifs:</h3>
+                        <div id="active-effects"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="start-camera" class="btn primary">Démarrer la caméra</button>
+                <button id="stop-camera" class="btn secondary" disabled>Arrêter la caméra</button>
+                
+                <div class="effect-controls">
+                    <h3>Contrôles des effets</h3>
+                    <div class="effect-group">
+                        <label for="brightness-slider">Luminosité:</label>
+                        <input type="range" id="brightness-slider" min="0" max="2" step="0.1" value="1">
+                        <span id="brightness-value">1.0</span>
+                    </div>
+                    
+                    <div class="effect-group">
+                        <label for="contrast-slider">Contraste:</label>
+                        <input type="range" id="contrast-slider" min="0" max="2" step="0.1" value="1">
+                        <span id="contrast-value">1.0</span>
+                    </div>
+                    
+                    <div class="effect-group">
+                        <label for="ascii-intensity">Intensité ASCII:</label>
+                        <input type="range" id="ascii-intensity" min="0" max="100" step="5" value="0">
+                        <span id="ascii-value">0%</span>
+                    </div>
+                </div>
+
+                <div class="gesture-mapping">
+                    <h3>Mapping des gestes</h3>
+                    <div class="mapping-list" id="gesture-mappings">
+                        <!-- Les mappings seront générés dynamiquement -->
+                    </div>
+                </div>
+
+                <div class="gesture-history">
+                    <h3>Historique des gestes</h3>
+                    <div class="history-controls">
+                        <button id="clear-history" class="btn secondary">Effacer l'historique</button>
+                        <button id="toggle-history" class="btn secondary">Masquer/Afficher</button>
+                    </div>
+                    <div class="history-list" id="gesture-history">
+                        <!-- L'historique sera généré dynamiquement -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Faites des gestes devant votre caméra pour voir les effets en action</p>
+        </footer>
+    </div>
+
+    <!-- MediaPipe -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    
+    <!-- Notre application -->
+    <script src="gesture-detector.js"></script>
+    <script src="video-effects.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
